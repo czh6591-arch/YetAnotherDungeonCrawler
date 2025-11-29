@@ -461,34 +461,41 @@ class Dungeon(pygame.sprite.Sprite):
     MIN_HEIGHT = Room.MIN_HEIGHT + 2
     MAX_WIDTH = Room.MAX_WIDTH + 2
     MAX_HEIGHT = Room.MAX_HEIGHT + 2
-    def __init__(self, height=MAP_HEIGHT, width=MAP_WIDTH):
+    def add_item(self, item, x, y):
+        """ Adds an item to the dungeon
+            Arguments:
+                item (Item): instance of the Item class to add to the dungeon
+                x (int): x position of the item
+                y (int): y position of the item
         """
-        Creates new dungeon object
-        Arguments:
-            height (int): dungeon height, default specified in level_constants
-            width (int): dungeon width, default specified in level_constants
-        """
-        # Call baseclass constructor
-        super(Dungeon, self).__init__()
+        item.x = x
+        item.y = y
+        self.items.append(item)
+        self.tile_map[(x // TILE_SIZE, y // TILE_SIZE)] = item
 
-        # Init
+    def __init__(self, width, height, screen, generate=True):
+        """ Initializes Dungeon instance
+            Arguments:
+                width (int): width of dungeon
+                height (int): height of dungeon
+                screen (pygame.Surface): screen to draw dungeon upon
+                generate (bool): whether to generate dungeon
+        """
+        super().__init__()
         self.width = width
         self.height = height
-        self.screen = pygame.display.get_surface()
+        self.screen = screen
+        self.tile_map = {(col, row): Tile(VOID, col, row) for col in range(width) for row in range(height)}
         self.rooms = []
         self.hallways = []
         self.ladder_pos = None
-
-        self.tile_map = dict()
-        for x in range(self.width):
-            for y in range(self.height):
-                self.tile_map[(x,y)] = Tile(VOID, x, y)
-        self.draw((self.width,), (self.height,))
-        if ENABLE_GEN:
+        self.items = []
+        self.draw()
+        if generate:
             self.generate_dungeon(0, 0, self.width, self.height)
             self.create_all_hallway_borders()
 
-    def draw(self, x_limits, y_limits):
+    def draw(self, x_limits=None, y_limits=None):
         """
         Displays map on screen
             Arguments:
@@ -497,9 +504,15 @@ class Dungeon(pygame.sprite.Sprite):
                 y_limits (2-tupe: int): range of desired y-values within the
                     dungeon to draw
         """
+        if x_limits is None:
+            x_limits = (0, self.width)
+        if y_limits is None:
+            y_limits = (0, self.height)
         for col in range(*x_limits):
             for row in range(*y_limits):
-                self.tile_map[(col, row)].draw()
+                tile = self.tile_map[(col, row)]
+                if hasattr(tile, 'draw'):
+                    tile.draw()
 
     def add_rand_room(self, region_x, region_y, region_width, region_height):
         """ Generates random room on map and adds to room list
