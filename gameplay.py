@@ -12,6 +12,7 @@ import heapq
 import level
 from level_constants import *
 from gameplay_constants import *
+from inventory import Inventory, Item
 
 #constants for print statements (for testing)
 DEBUG_PLAYER = True
@@ -34,8 +35,19 @@ class Player():
         self.rect = pygame.Rect(x, y, 0,0)
         self.sprite = spritedict[spritenum][0]
         self.hp = spritedict[spritenum][1]
-        self.damage = spritedict[spritenum][2]
-        self.speed = spritedict[spritenum][3]
+        self.base_damage = spritedict[spritenum][2]
+        self.base_speed = spritedict[spritenum][3]
+        
+        # Initialize inventory
+        self.inventory = Inventory()
+        
+        # Add some starting items
+        self.inventory.add_item(Item("Wood", "material"))
+        self.inventory.add_item(Item("Stone", "material"))
+        self.inventory.add_item(Item("Herb", "material"))
+        
+        # Calculate current stats (including equipped items)
+        self.update_stats()
 
     def draw(self):
         level.DISPLAY_SURFACE.blit(self.sprite, (self.rect.x, self.rect.y))
@@ -116,6 +128,20 @@ class Player():
                 self.sprite = spritedict[-1][0]
                 if DEBUG_ENEMY:
                     print('enemy hp: ', enemy.hp)
+
+    def update_stats(self):
+        '''
+        Update player stats based on equipped items
+        '''
+        # Reset to base stats
+        self.damage = self.base_damage
+        self.speed = self.base_speed
+        
+        # Add stats from equipped items
+        for item in self.inventory.equipped.values():
+            if item:
+                self.damage += item.stats.get('damage', 0)
+                self.speed += item.stats.get('speed', 0)
 
     def died(self):
         '''
@@ -381,7 +407,7 @@ class TileGrid():
                 # currtile = dungeon.tile_map[row][col]
                 currtile = dungeon.tile_map[(col, row)]
                 # print(currtile)
-                if currtile.tile_id == WALL:
+                if hasattr(currtile, 'tile_id') and currtile.tile_id == WALL:
                     self.walls.append((col,row))
 
     def constrained(self, index):
@@ -707,7 +733,16 @@ def getpath(pathdict, startloc, endloc):
 
 pygame.init()
 
-dungeon = level.Dungeon()
+# Initialize screen
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 600
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+pygame.display.set_caption("Yet Another Dungeon Crawler")
+
+# Create dungeon with appropriate dimensions
+dungeon_width = 50
+dungeon_height = 50
+dungeon = level.Dungeon(dungeon_width, dungeon_height, screen, generate=False)
 
 room1 = level.Room(0,0,6,6)
 dungeon.rooms.append(room1)

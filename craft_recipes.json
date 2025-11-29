@@ -1,0 +1,64 @@
+{
+  "recipes": [
+    {
+      "name": "Wooden Sword",
+      "type": "weapon",
+      "stats": {"damage": 5},
+      "materials": {"Wood": 3, "Stone": 1}
+    },
+    {
+      "name": "Iron Sword",
+      "type": "weapon",
+      "stats": {"damage": 10},
+      "materials": {"Iron Ore": 2, "Wood": 1}
+    },
+    {
+      "name": "Steel Sword",
+      "type": "weapon",
+      "stats": {"damage": 15},
+      "materials": {"Iron Sword": 1, "Steel Ingot": 2}
+    },
+    {
+      "name": "Wooden Shield",
+      "type": "armor",
+      "stats": {"defense": 3},
+      "materials": {"Wood": 5}
+    },
+    {
+      "name": "Iron Shield",
+      "type": "armor",
+      "stats": {"defense": 7},
+      "materials": {"Iron Ore": 3}
+    },
+    {
+      "name": "Steel Shield",
+      "type": "armor",
+      "stats": {"defense": 12},
+      "materials": {"Iron Shield": 1, "Steel Ingot": 3}
+    },
+    {
+      "name": "Steel Ingot",
+      "type": "material",
+      "stats": {},
+      "materials": {"Iron Ore": 2, "Coal": 1}
+    },
+    {
+      "name": "Health Potion",
+      "type": "consumable",
+      "stats": {"heal": 20},
+      "materials": {"Herb": 2, "Glass Bottle": 1}
+    },
+    {
+      "name": "Torch",
+      "type": "light",
+      "stats": {"radius": 4, "intensity": 255},
+      "materials": {"Wood": 1, "Coal": 1}
+    },
+    {
+      "name": "Lantern",
+      "type": "light",
+      "stats": {"radius": 6, "intensity": 255},
+      "materials": {"Iron Ore": 2, "Oil": 1}
+    }
+  ]
+}
